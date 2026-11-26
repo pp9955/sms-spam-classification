@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?><process version="12.1.001">
+  <context>
+    <input/>
+    <output/>
+    <macros/>
+  </context>
+  <operator activated="true" class="process" compatibility="12.1.001" expanded="true" name="Process">
+    <parameter key="logverbosity" value="init"/>
+    <parameter key="random_seed" value="2001"/>
+    <parameter key="send_mail" value="never"/>
+    <parameter key="notification_email" value=""/>
+    <parameter key="process_duration_for_mail" value="30"/>
+    <parameter key="encoding" value="SYSTEM"/>
+    <process expanded="true">
+      <operator activated="true" class="retrieve" compatibility="12.1.001" expanded="true" height="68" name="Retrieve SMSSpamCollection" width="90" x="45" y="34">
+        <parameter key="repository_entry" value="//Analytics/Datamining/Mini_project#2/SMSSpamCollection"/>
+      </operator>
+      <operator activated="true" class="blending:set_role" compatibility="12.1.001" expanded="true" height="82" name="Set Role" width="90" x="179" y="34">
+        <list key="set_roles">
+          <parameter key="Label" value="label"/>
+        </list>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply Before" width="90" x="313" y="34"/>
+      <operator activated="true" class="remove_duplicates" compatibility="12.1.001" expanded="true" height="103" name="Remove Duplicates" width="90" x="514" y="34">
+        <parameter key="attribute_filter_type" value="subset"/>
+        <parameter key="attribute" value=""/>
+        <parameter key="attributes" value="Message"/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="attribute_value"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="time"/>
+        <parameter key="block_type" value="attribute_block"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="value_matrix_row_start"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="treat_missing_values_as_duplicates" value="false"/>
+      </operator>
+      <operator activated="true" class="blending:generate_columns" compatibility="12.1.001" expanded="true" height="82" name="Generate Attributes Before" width="90" x="782" y="187">
+        <list key="function_descriptions">
+          <parameter key="text_length_before" value="length(Message)"/>
+        </list>
+        <parameter key="keep_all_columns" value="true"/>
+        <parameter key="default_time_zone" value="Asia/Bangkok"/>
+      </operator>
+      <operator activated="true" class="aggregate" compatibility="12.1.001" expanded="true" height="82" name="Aggregate Before" width="90" x="916" y="187">
+        <parameter key="use_default_aggregation" value="false"/>
+        <parameter key="attribute_filter_type" value="all"/>
+        <parameter key="attribute" value=""/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="attribute_value"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="time"/>
+        <parameter key="block_type" value="attribute_block"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="value_matrix_row_start"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="default_aggregation_function" value="average"/>
+        <list key="aggregation_attributes">
+          <parameter key="text_length_before" value="average"/>
+          <parameter key="text_length_before" value="minimum"/>
+          <parameter key="text_length_before" value="maximum"/>
+        </list>
+        <parameter key="group_by_attributes" value="Label"/>
+        <parameter key="count_all_combinations" value="false"/>
+        <parameter key="only_distinct" value="false"/>
+        <parameter key="ignore_missings" value="true"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply Remove Dupe" width="90" x="648" y="85"/>
+      <operator activated="true" class="blending:split_data" compatibility="12.1.001" expanded="true" height="103" name="Split Data" width="90" x="179" y="442">
+        <enumeration key="partitions">
+          <parameter key="ratio" value="0.8"/>
+          <parameter key="ratio" value="0.2"/>
+        </enumeration>
+        <parameter key="sampling_type" value="stratified sampling"/>
+        <parameter key="use_local_random_seed" value="true"/>
+        <parameter key="local_random_seed" value="1992"/>
+      </operator>
+      <operator activated="true" class="nominal_to_text" compatibility="12.1.001" expanded="true" height="82" name="Nominal to Text Train" width="90" x="313" y="340">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="Message"/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="nominal"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="file_path"/>
+        <parameter key="block_type" value="single_value"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="single_value"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+      </operator>
+      <operator activated="true" class="text:process_document_from_data" compatibility="11.0.002" expanded="true" height="82" name="Text Train" width="90" x="447" y="340">
+        <parameter key="create_word_vector" value="true"/>
+        <parameter key="vector_creation" value="TF-IDF"/>
+        <parameter key="add_meta_information" value="true"/>
+        <parameter key="keep_text" value="false"/>
+        <parameter key="prune_method" value="none"/>
+        <parameter key="prune_below_percent" value="3.0"/>
+        <parameter key="prune_above_percent" value="30.0"/>
+        <parameter key="prune_below_rank" value="0.05"/>
+        <parameter key="prune_above_rank" value="0.95"/>
+        <parameter key="datamanagement" value="double_sparse_array"/>
+        <parameter key="data_management" value="auto"/>
+        <parameter key="select_attributes_and_weights" value="false"/>
+        <list key="specify_weights"/>
+        <process expanded="true">
+          <operator activated="true" class="text:transform_cases" compatibility="11.0.002" expanded="true" height="68" name="Transform Cases Train" width="90" x="246" y="34">
+            <parameter key="transform_to" value="lower case"/>
+          </operator>
+          <operator activated="true" class="text:tokenize" compatibility="11.0.002" expanded="true" height="68" name="Tokenize Train" width="90" x="447" y="34">
+            <parameter key="mode" value="non letters"/>
+            <parameter key="characters" value=".:"/>
+            <parameter key="language" value="English"/>
+            <parameter key="max_token_length" value="3"/>
+          </operator>
+          <connect from_port="document" to_op="Transform Cases Train" to_port="document"/>
+          <connect from_op="Transform Cases Train" from_port="document" to_op="Tokenize Train" to_port="document"/>
+          <connect from_op="Tokenize Train" from_port="document" to_port="document 1"/>
+          <portSpacing port="source_document" spacing="0"/>
+          <portSpacing port="sink_document 1" spacing="0"/>
+          <portSpacing port="sink_document 2" spacing="0"/>
+        </process>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply Train" width="90" x="581" y="340"/>
+      <operator activated="true" class="support_vector_machine_linear" compatibility="12.1.001" expanded="true" height="82" name="SVM (Linear)" width="90" x="514" y="595">
+        <parameter key="kernel_cache" value="200"/>
+        <parameter key="C" value="1.0"/>
+        <parameter key="convergence_epsilon" value="0.001"/>
+        <parameter key="max_iterations" value="100000"/>
+        <parameter key="scale" value="true"/>
+        <parameter key="L_pos" value="1.0"/>
+        <parameter key="L_neg" value="1.0"/>
+        <parameter key="epsilon" value="0.0"/>
+        <parameter key="epsilon_plus" value="0.0"/>
+        <parameter key="epsilon_minus" value="0.0"/>
+        <parameter key="balance_cost" value="false"/>
+        <parameter key="quadratic_loss_pos" value="false"/>
+        <parameter key="quadratic_loss_neg" value="false"/>
+      </operator>
+      <operator activated="true" class="naive_bayes" compatibility="12.1.001" expanded="true" height="82" name="Naive Bayes" width="90" x="648" y="493">
+        <parameter key="laplace_correction" value="true"/>
+      </operator>
+      <operator activated="true" class="nominal_to_text" compatibility="12.1.001" expanded="true" height="82" name="Nominal to Text Test" width="90" x="313" y="493">
+        <parameter key="attribute_filter_type" value="single"/>
+        <parameter key="attribute" value="Message"/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="nominal"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="file_path"/>
+        <parameter key="block_type" value="single_value"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="single_value"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+      </operator>
+      <operator activated="true" class="text:process_document_from_data" compatibility="11.0.002" expanded="true" height="82" name="Text Test" width="90" x="447" y="697">
+        <parameter key="create_word_vector" value="true"/>
+        <parameter key="vector_creation" value="TF-IDF"/>
+        <parameter key="add_meta_information" value="true"/>
+        <parameter key="keep_text" value="false"/>
+        <parameter key="prune_method" value="none"/>
+        <parameter key="prune_below_percent" value="3.0"/>
+        <parameter key="prune_above_percent" value="30.0"/>
+        <parameter key="prune_below_rank" value="0.05"/>
+        <parameter key="prune_above_rank" value="0.95"/>
+        <parameter key="datamanagement" value="double_sparse_array"/>
+        <parameter key="data_management" value="auto"/>
+        <parameter key="select_attributes_and_weights" value="false"/>
+        <list key="specify_weights"/>
+        <process expanded="true">
+          <operator activated="true" class="text:transform_cases" compatibility="11.0.002" expanded="true" height="68" name="Transform Cases Test" width="90" x="179" y="34">
+            <parameter key="transform_to" value="lower case"/>
+          </operator>
+          <operator activated="true" class="text:tokenize" compatibility="11.0.002" expanded="true" height="68" name="Tokenize Test" width="90" x="380" y="34">
+            <parameter key="mode" value="non letters"/>
+            <parameter key="characters" value=".:"/>
+            <parameter key="language" value="English"/>
+            <parameter key="max_token_length" value="3"/>
+          </operator>
+          <connect from_port="document" to_op="Transform Cases Test" to_port="document"/>
+          <connect from_op="Transform Cases Test" from_port="document" to_op="Tokenize Test" to_port="document"/>
+          <connect from_op="Tokenize Test" from_port="document" to_port="document 1"/>
+          <portSpacing port="source_document" spacing="0"/>
+          <portSpacing port="sink_document 1" spacing="0"/>
+          <portSpacing port="sink_document 2" spacing="0"/>
+        </process>
+      </operator>
+      <operator activated="true" class="blending:generate_columns" compatibility="12.1.001" expanded="true" height="82" name="Generate Attributes After" width="90" x="782" y="34">
+        <list key="function_descriptions">
+          <parameter key="text_length" value="length(Message)"/>
+        </list>
+        <parameter key="keep_all_columns" value="true"/>
+        <parameter key="default_time_zone" value="Asia/Bangkok"/>
+      </operator>
+      <operator activated="true" class="aggregate" compatibility="12.1.001" expanded="true" height="82" name="Aggregate After" width="90" x="916" y="34">
+        <parameter key="use_default_aggregation" value="false"/>
+        <parameter key="attribute_filter_type" value="all"/>
+        <parameter key="attribute" value=""/>
+        <parameter key="attributes" value=""/>
+        <parameter key="use_except_expression" value="false"/>
+        <parameter key="value_type" value="attribute_value"/>
+        <parameter key="use_value_type_exception" value="false"/>
+        <parameter key="except_value_type" value="time"/>
+        <parameter key="block_type" value="attribute_block"/>
+        <parameter key="use_block_type_exception" value="false"/>
+        <parameter key="except_block_type" value="value_matrix_row_start"/>
+        <parameter key="invert_selection" value="false"/>
+        <parameter key="include_special_attributes" value="false"/>
+        <parameter key="default_aggregation_function" value="average"/>
+        <list key="aggregation_attributes">
+          <parameter key="text_length" value="average"/>
+          <parameter key="text_length" value="minimum"/>
+          <parameter key="text_length" value="maximum"/>
+        </list>
+        <parameter key="group_by_attributes" value="Label"/>
+        <parameter key="count_all_combinations" value="false"/>
+        <parameter key="only_distinct" value="false"/>
+        <parameter key="ignore_missings" value="true"/>
+      </operator>
+      <operator activated="true" class="multiply" compatibility="12.1.001" expanded="true" height="103" name="Multiply" width="90" x="581" y="697"/>
+      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply Model SVM" width="90" x="782" y="799">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance SVM" width="90" x="916" y="799">
+        <parameter key="manually_set_positive_class" value="true"/>
+        <parameter key="positive_class" value="spam"/>
+        <parameter key="main_criterion" value="first"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="classification_error" value="false"/>
+        <parameter key="kappa" value="false"/>
+        <parameter key="AUC (optimistic)" value="false"/>
+        <parameter key="AUC" value="false"/>
+        <parameter key="AUC (pessimistic)" value="false"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="lift" value="false"/>
+        <parameter key="fallout" value="false"/>
+        <parameter key="f_measure" value="true"/>
+        <parameter key="false_positive" value="false"/>
+        <parameter key="false_negative" value="false"/>
+        <parameter key="true_positive" value="false"/>
+        <parameter key="true_negative" value="false"/>
+        <parameter key="sensitivity" value="false"/>
+        <parameter key="specificity" value="false"/>
+        <parameter key="youden" value="false"/>
+        <parameter key="positive_predictive_value" value="false"/>
+        <parameter key="negative_predictive_value" value="false"/>
+        <parameter key="psep" value="false"/>
+        <parameter key="skip_undefined_labels" value="true"/>
+        <parameter key="use_example_weights" value="true"/>
+      </operator>
+      <operator activated="true" class="apply_model" compatibility="12.1.001" expanded="true" height="82" name="Apply Model Naive Bayes" width="90" x="782" y="697">
+        <list key="application_parameters"/>
+      </operator>
+      <operator activated="true" class="performance_binominal_classification" compatibility="12.1.001" expanded="true" height="82" name="Performance Naive Bayes" width="90" x="916" y="697">
+        <parameter key="manually_set_positive_class" value="true"/>
+        <parameter key="positive_class" value="spam"/>
+        <parameter key="main_criterion" value="first"/>
+        <parameter key="accuracy" value="true"/>
+        <parameter key="classification_error" value="false"/>
+        <parameter key="kappa" value="false"/>
+        <parameter key="AUC (optimistic)" value="false"/>
+        <parameter key="AUC" value="false"/>
+        <parameter key="AUC (pessimistic)" value="false"/>
+        <parameter key="precision" value="true"/>
+        <parameter key="recall" value="true"/>
+        <parameter key="lift" value="false"/>
+        <parameter key="fallout" value="false"/>
+        <parameter key="f_measure" value="true"/>
+        <parameter key="false_positive" value="false"/>
+        <parameter key="false_negative" value="false"/>
+        <parameter key="true_positive" value="false"/>
+        <parameter key="true_negative" value="false"/>
+        <parameter key="sensitivity" value="false"/>
+        <parameter key="specificity" value="false"/>
+        <parameter key="youden" value="false"/>
+        <parameter key="positive_predictive_value" value="false"/>
+        <parameter key="negative_predictive_value" value="false"/>
+        <parameter key="psep" value="false"/>
+        <parameter key="skip_undefined_labels" value="true"/>
+        <parameter key="use_example_weights" value="true"/>
+      </operator>
+      <connect from_op="Retrieve SMSSpamCollection" from_port="output" to_op="Set Role" to_port="example set input"/>
+      <connect from_op="Set Role" from_port="example set output" to_op="Multiply Before" to_port="input"/>
+      <connect from_op="Multiply Before" from_port="output 1" to_op="Remove Duplicates" to_port="example set input"/>
+      <connect from_op="Multiply Before" from_port="output 2" to_op="Generate Attributes Before" to_port="table input"/>
+      <connect from_op="Remove Duplicates" from_port="example set output" to_op="Multiply Remove Dupe" to_port="input"/>
+      <connect from_op="Generate Attributes Before" from_port="table output" to_op="Aggregate Before" to_port="example set input"/>
+      <connect from_op="Aggregate Before" from_port="example set output" to_port="result 2"/>
+      <connect from_op="Multiply Remove Dupe" from_port="output 1" to_op="Generate Attributes After" to_port="table input"/>
+      <connect from_op="Multiply Remove Dupe" from_port="output 2" to_op="Split Data" to_port="example set"/>
+      <connect from_op="Split Data" from_port="partition 1" to_op="Nominal to Text Train" to_port="example set input"/>
+      <connect from_op="Split Data" from_port="partition 2" to_op="Nominal to Text Test" to_port="example set input"/>
+      <connect from_op="Nominal to Text Train" from_port="example set output" to_op="Text Train" to_port="example set"/>
+      <connect from_op="Text Train" from_port="example set" to_op="Multiply Train" to_port="input"/>
+      <connect from_op="Text Train" from_port="word list" to_op="Text Test" to_port="word list"/>
+      <connect from_op="Multiply Train" from_port="output 1" to_op="Naive Bayes" to_port="training set"/>
+      <connect from_op="Multiply Train" from_port="output 2" to_op="SVM (Linear)" to_port="training set"/>
+      <connect from_op="SVM (Linear)" from_port="model" to_op="Apply Model SVM" to_port="model"/>
+      <connect from_op="Naive Bayes" from_port="model" to_op="Apply Model Naive Bayes" to_port="model"/>
+      <connect from_op="Nominal to Text Test" from_port="example set output" to_op="Text Test" to_port="example set"/>
+      <connect from_op="Text Test" from_port="example set" to_op="Multiply" to_port="input"/>
+      <connect from_op="Generate Attributes After" from_port="table output" to_op="Aggregate After" to_port="example set input"/>
+      <connect from_op="Aggregate After" from_port="example set output" to_port="result 1"/>
+      <connect from_op="Multiply" from_port="output 1" to_op="Apply Model Naive Bayes" to_port="unlabelled data"/>
+      <connect from_op="Multiply" from_port="output 2" to_op="Apply Model SVM" to_port="unlabelled data"/>
+      <connect from_op="Apply Model SVM" from_port="labelled data" to_op="Performance SVM" to_port="labelled data"/>
+      <connect from_op="Performance SVM" from_port="performance" to_port="result 4"/>
+      <connect from_op="Apply Model Naive Bayes" from_port="labelled data" to_op="Performance Naive Bayes" to_port="labelled data"/>
+      <connect from_op="Performance Naive Bayes" from_port="performance" to_port="result 3"/>
+      <portSpacing port="source_input 1" spacing="0"/>
+      <portSpacing port="sink_result 1" spacing="0"/>
+      <portSpacing port="sink_result 2" spacing="0"/>
+      <portSpacing port="sink_result 3" spacing="0"/>
+      <portSpacing port="sink_result 4" spacing="0"/>
+      <portSpacing port="sink_result 5" spacing="0"/>
+    </process>
+  </operator>
+</process>
